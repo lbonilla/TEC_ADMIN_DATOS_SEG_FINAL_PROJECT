@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head><title>Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+body{font-family:Arial,sans-serif;background:#f0f4f8;margin:0}
+nav{background:#1F4E79;color:white;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+nav a{color:white;text-decoration:none;background:#2E75B6;padding:6px 14px;border-radius:6px;font-size:14px}
+.container{max-width:1200px;margin:24px auto;padding:0 16px}
+h1{color:#1F4E79;font-size:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.card{background:white;border-radius:10px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+.card h3{color:#1F4E79;margin-top:0;font-size:15px;border-bottom:2px solid #D6E4F0;padding-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#1F4E79;color:white;padding:8px;text-align:left}
+td{padding:7px 8px;border-bottom:1px solid #eee}
+tr:hover td{background:#f5f9ff}
+</style></head>
+<body>
+<nav><span style="font-weight:bold;font-size:16px">Hombres de Conquista</span><a href="/logout">Logout</a></nav>
+<div class="container">
+<h1>Dashboard - Administracion Segura de Datos</h1>
+<div class="grid">
+  <div class="card"><h3>Asistencia Mensual</h3><canvas id="c1" height="200"></canvas></div>
+  <div class="card"><h3>Nuevos vs Recurrentes</h3><canvas id="c2" height="200"></canvas></div>
+  <div class="card"><h3>Canal de Invitacion</h3><canvas id="c3" height="200"></canvas></div>
+  <div class="card"><h3>Tasa de Retencion por Trimestre</h3><canvas id="c4" height="200"></canvas></div>
+</div>
+<div class="card" style="margin-top:20px">
+<h3>Detalle - Canal de Invitacion</h3>
+<table>
+<tr><th>Canal</th><th>Total</th><th>%</th></tr>
+{% for r in canales %}
+<tr><td>{{ r.canal_invitacion }}</td><td>{{ r.total }}</td><td>{{ r.pct_del_total }}%</td></tr>
+{% endfor %}
+</table>
+</div>
+</div>
+<script>
+var a={{ asistencia|list|tojson }};
+var n={{ nuevos|list|tojson }};
+var c={{ canales|list|tojson }};
+var r={{ retencion|list|tojson }};
+new Chart(document.getElementById("c1"),{type:"bar",data:{labels:a.map(x=>x[2]),datasets:[{label:"Asistentes",data:a.map(x=>x[3]),backgroundColor:"#2E75B6"}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+new Chart(document.getElementById("c2"),{type:"bar",data:{labels:n.map(x=>x[0]),datasets:[{label:"Nuevos",data:n.map(x=>x[1]),backgroundColor:"#1D9E75"},{label:"Recurrentes",data:n.map(x=>x[2]),backgroundColor:"#2E75B6"}]},options:{scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true}}}});
+new Chart(document.getElementById("c3"),{type:"doughnut",data:{labels:c.map(x=>x[0].substring(0,35)),datasets:[{data:c.map(x=>x[1]),backgroundColor:["#1F4E79","#2E75B6","#1D9E75","#E8593C","#F2A623","#9F77DD","#D4537E","#888780","#639922","#BA7517"]}]}});
+new Chart(document.getElementById("c4"),{type:"line",data:{labels:r.map(x=>x[0]),datasets:[{label:"Retencion %",data:r.map(x=>x[3]),borderColor:"#1F4E79",backgroundColor:"#D6E4F0",fill:true,tension:0.3}]},options:{scales:{y:{beginAtZero:true,max:100}}}});
+</script>
+</body></html>

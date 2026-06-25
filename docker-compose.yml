@@ -1,0 +1,116 @@
+networks:
+  iglesia_net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  spark_logs:
+
+services:
+
+  spark-master:
+    image: apache/spark:3.5.0
+    container_name: spark-master
+    hostname: spark-master
+    user: root
+    environment:
+      - SPARK_NO_DAEMONIZE=true
+    command: >
+      bash -c "/opt/spark/sbin/start-master.sh &&
+               tail -f /opt/spark/logs/spark--org.apache.spark.deploy.master.Master-*.out"
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+    volumes:
+      - ./data:/opt/spark/data
+      - ./ontology:/opt/spark/ontology
+      - ./scripts:/opt/spark/scripts
+      - spark_logs:/opt/spark/logs
+    networks:
+      - iglesia_net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080 || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  spark-worker-1:
+    image: apache/spark:3.5.0
+    container_name: spark-worker-1
+    hostname: spark-worker-1
+    user: root
+    depends_on:
+      spark-master:
+        condition: service_healthy
+    command: >
+      bash -c "/opt/spark/sbin/start-worker.sh spark://spark-master:7077 &&
+               tail -f /opt/spark/logs/spark--org.apache.spark.deploy.worker.Worker-*.out"
+    environment:
+      - SPARK_WORKER_MEMORY=1g
+      - SPARK_WORKER_CORES=2
+    volumes:
+      - ./data:/opt/spark/data
+      - ./scripts:/opt/spark/scripts
+    networks:
+      - iglesia_net
+
+  spark-worker-2:
+    image: apache/spark:3.5.0
+    container_name: spark-worker-2
+    hostname: spark-worker-2
+    user: root
+    depends_on:
+      spark-master:
+        condition: service_healthy
+    command: >
+      bash -c "/opt/spark/sbin/start-worker.sh spark://spark-master:7077 &&
+               tail -f /opt/spark/logs/spark--org.apache.spark.deploy.worker.Worker-*.out"
+    environment:
+      - SPARK_WORKER_MEMORY=1g
+      - SPARK_WORKER_CORES=2
+    volumes:
+      - ./data:/opt/spark/data
+      - ./scripts:/opt/spark/scripts
+    networks:
+      - iglesia_net
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres-iglesia
+    hostname: postgres
+    environment:
+      POSTGRES_DB: iglesia_db
+      POSTGRES_USER: iglesia_user
+      POSTGRES_PASSWORD: iglesia_pass_2026
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - iglesia_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iglesia_user -d iglesia_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  flask-app:
+    build:
+      context: ./flask
+      dockerfile: Dockerfile
+    container_name: flask-iglesia
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql://iglesia_user:iglesia_pass_2026@postgres:5432/iglesia_db
+      - SECRET_KEY=flask_secret_key_2026_iglesia
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./flask:/app
+    networks:
+      - iglesia_net
+    restart: unless-stopped

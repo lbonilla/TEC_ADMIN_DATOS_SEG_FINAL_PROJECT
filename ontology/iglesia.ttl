@@ -1,0 +1,223 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix hc:   <http://hombresdeconquista.org/ontology#> .
+
+# ── Ontología ────────────────────────────────────────────────────────
+<http://hombresdeconquista.org/ontology>
+    a owl:Ontology ;
+    rdfs:label "Hombres de Conquista Ontology" ;
+    rdfs:comment "Ontología para el ministerio Hombres de Conquista - ITCR Administración Segura de Datos 2026" .
+
+# ════════════════════════════════════════════════════════════════════
+# CLASES
+# ════════════════════════════════════════════════════════════════════
+
+hc:Miembro a owl:Class ;
+    rdfs:label "Miembro" ;
+    rdfs:comment "Persona registrada en el ministerio Hombres de Conquista" .
+
+hc:Reunion a owl:Class ;
+    rdfs:label "Reunion" ;
+    rdfs:comment "Evento mensual del ministerio" .
+
+hc:Asistencia a owl:Class ;
+    rdfs:label "Asistencia" ;
+    rdfs:comment "Registro de participacion de un miembro en una reunion" .
+
+hc:Invitacion a owl:Class ;
+    rdfs:label "Invitacion" ;
+    rdfs:comment "Accion de un miembro invitando a otro a una reunion" .
+
+hc:CanalInvitacion a owl:Class ;
+    rdfs:label "Canal de Invitacion" ;
+    rdfs:comment "Medio por el cual un miembro fue invitado" .
+
+# ════════════════════════════════════════════════════════════════════
+# PROPIEDADES DE OBJETO (relaciones entre clases)
+# ════════════════════════════════════════════════════════════════════
+
+hc:asistioA a owl:ObjectProperty ;
+    rdfs:label "asistio a" ;
+    rdfs:domain hc:Miembro ;
+    rdfs:range  hc:Reunion ;
+    rdfs:comment "Relaciona un miembro con la reunion a la que asistio" .
+
+hc:tieneAsistencia a owl:ObjectProperty ;
+    rdfs:label "tiene asistencia" ;
+    rdfs:domain hc:Reunion ;
+    rdfs:range  hc:Asistencia .
+
+hc:miembroAsistente a owl:ObjectProperty ;
+    rdfs:label "miembro asistente" ;
+    rdfs:domain hc:Asistencia ;
+    rdfs:range  hc:Miembro .
+
+hc:reunionAsistida a owl:ObjectProperty ;
+    rdfs:label "reunion asistida" ;
+    rdfs:domain hc:Asistencia ;
+    rdfs:range  hc:Reunion .
+
+hc:invitadoPor a owl:ObjectProperty ;
+    rdfs:label "invitado por" ;
+    rdfs:domain hc:Miembro ;
+    rdfs:range  hc:Miembro ;
+    rdfs:comment "Miembro que invito a este miembro" .
+
+hc:realizoInvitacion a owl:ObjectProperty ;
+    rdfs:label "realizo invitacion" ;
+    rdfs:domain hc:Miembro ;
+    rdfs:range  hc:Invitacion .
+
+hc:invitacionPara a owl:ObjectProperty ;
+    rdfs:label "invitacion para" ;
+    rdfs:domain hc:Invitacion ;
+    rdfs:range  hc:Reunion .
+
+hc:usoCanalInvitacion a owl:ObjectProperty ;
+    rdfs:label "uso canal de invitacion" ;
+    rdfs:domain hc:Asistencia ;
+    rdfs:range  hc:CanalInvitacion .
+
+# ════════════════════════════════════════════════════════════════════
+# PROPIEDADES DE DATOS (atributos)
+# ════════════════════════════════════════════════════════════════════
+
+# ── Miembro ──────────────────────────────────────────────────────────
+hc:miembroId a owl:DatatypeProperty ;
+    rdfs:label "ID del miembro" ;
+    rdfs:domain hc:Miembro ;
+    rdfs:range  xsd:integer .
+
+hc:nombreEncriptado a owl:DatatypeProperty ;
+    rdfs:label "nombre encriptado" ;
+    rdfs:domain hc:Miembro ;
+    rdfs:range  xsd:string ;
+    rdfs:comment "Nombre cifrado con AES-256-GCM" .
+
+hc:apellidosEncriptado a owl:DatatypeProperty ;
+    rdfs:label "apellidos encriptado" ;
+    rdfs:domain hc:Miembro ;
+    rdfs:range  xsd:string ;
+    rdfs:comment "Apellidos cifrados con AES-256-GCM" .
+
+hc:celularEncriptado a owl:DatatypeProperty ;
+    rdfs:label "celular encriptado" ;
+    rdfs:domain hc:Miembro ;
+    rdfs:range  xsd:string .
+
+hc:emailEncriptado a owl:DatatypeProperty ;
+    rdfs:label "email encriptado" ;
+    rdfs:domain hc:Miembro ;
+    rdfs:range  xsd:string .
+
+hc:anioNacimiento a owl:DatatypeProperty ;
+    rdfs:label "anio de nacimiento" ;
+    rdfs:domain hc:Miembro ;
+    rdfs:range  xsd:integer ;
+    rdfs:comment "Solo el anio, la fecha exacta fue ofuscada" .
+
+hc:rangoEdad a owl:DatatypeProperty ;
+    rdfs:label "rango de edad" ;
+    rdfs:domain hc:Miembro ;
+    rdfs:range  xsd:string ;
+    rdfs:comment "Rango en decadas: 20-29, 30-39, etc." .
+
+hc:fechaInterpolada a owl:DatatypeProperty ;
+    rdfs:label "fecha interpolada" ;
+    rdfs:domain hc:Miembro ;
+    rdfs:range  xsd:date ;
+    rdfs:comment "Fecha de nacimiento con ruido gaussiano aplicado" .
+
+hc:congregaIglesia a owl:DatatypeProperty ;
+    rdfs:label "congrega en iglesia" ;
+    rdfs:domain hc:Miembro ;
+    rdfs:range  xsd:string .
+
+# ── Reunion ───────────────────────────────────────────────────────────
+hc:reunionId a owl:DatatypeProperty ;
+    rdfs:label "ID de la reunion" ;
+    rdfs:domain hc:Reunion ;
+    rdfs:range  xsd:integer .
+
+hc:nombreReunion a owl:DatatypeProperty ;
+    rdfs:label "nombre de la reunion" ;
+    rdfs:domain hc:Reunion ;
+    rdfs:range  xsd:string .
+
+hc:fechaReunion a owl:DatatypeProperty ;
+    rdfs:label "fecha de la reunion" ;
+    rdfs:domain hc:Reunion ;
+    rdfs:range  xsd:date .
+
+hc:mesReunion a owl:DatatypeProperty ;
+    rdfs:label "mes de la reunion" ;
+    rdfs:domain hc:Reunion ;
+    rdfs:range  xsd:integer .
+
+hc:anioReunion a owl:DatatypeProperty ;
+    rdfs:label "anio de la reunion" ;
+    rdfs:domain hc:Reunion ;
+    rdfs:range  xsd:integer .
+
+hc:totalAsistentes a owl:DatatypeProperty ;
+    rdfs:label "total de asistentes" ;
+    rdfs:domain hc:Reunion ;
+    rdfs:range  xsd:integer .
+
+# ── Asistencia ────────────────────────────────────────────────────────
+hc:asistenciaId a owl:DatatypeProperty ;
+    rdfs:label "ID de asistencia" ;
+    rdfs:domain hc:Asistencia ;
+    rdfs:range  xsd:integer .
+
+hc:timestamp a owl:DatatypeProperty ;
+    rdfs:label "timestamp de registro" ;
+    rdfs:domain hc:Asistencia ;
+    rdfs:range  xsd:dateTime .
+
+hc:haVenidoAntes a owl:DatatypeProperty ;
+    rdfs:label "ha venido antes" ;
+    rdfs:domain hc:Asistencia ;
+    rdfs:range  xsd:string ;
+    rdfs:comment "SI = recurrente, NO = primera vez" .
+
+hc:permutationId a owl:DatatypeProperty ;
+    rdfs:label "permutation ID" ;
+    rdfs:domain hc:Asistencia ;
+    rdfs:range  xsd:integer ;
+    rdfs:comment "ID asignado tras la permutacion Fisher-Yates" .
+
+# ── Canal de Invitacion ───────────────────────────────────────────────
+hc:canalId a owl:DatatypeProperty ;
+    rdfs:label "ID del canal" ;
+    rdfs:domain hc:CanalInvitacion ;
+    rdfs:range  xsd:integer .
+
+hc:nombreCanal a owl:DatatypeProperty ;
+    rdfs:label "nombre del canal" ;
+    rdfs:domain hc:CanalInvitacion ;
+    rdfs:range  xsd:string .
+
+# ════════════════════════════════════════════════════════════════════
+# INSTANCIAS — Canales de invitacion conocidos
+# ════════════════════════════════════════════════════════════════════
+
+hc:CanalWhatsApp a hc:CanalInvitacion ;
+    hc:nombreCanal "Invitacion por WhatsApp de Hombres de Conquista" .
+
+hc:CanalAmigo a hc:CanalInvitacion ;
+    hc:nombreCanal "Un amigo me invito" .
+
+hc:CanalIglesia a hc:CanalInvitacion ;
+    hc:nombreCanal "Anuncios en la Iglesia" .
+
+hc:CanalFacebook a hc:CanalInvitacion ;
+    hc:nombreCanal "Facebook" .
+
+hc:CanalVolante a hc:CanalInvitacion ;
+    hc:nombreCanal "Volantes de Invitacion" .
+
+hc:CanalEquipo a hc:CanalInvitacion ;
+    hc:nombreCanal "Soy parte del Equipo Organizador" .
